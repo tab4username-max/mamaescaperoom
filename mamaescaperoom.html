@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mama's 41st Escape — Happy Birthday!</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --pink-1: #ffd6ea;
+    --pink-2: #ff86c1;
+    --purple-1: #caa0ff;
+    --purple-2: #8b5cf6;
+    --accent: #6a2b7f;
+    --bg: linear-gradient(180deg, rgba(255,214,234,0.35) 0%, rgba(202,160,255,0.18) 50%, rgba(139,92,246,0.08) 100%);
+    --panel: rgba(255,255,255,0.9);
+    --glass: rgba(255,255,255,0.6);
+    --radius: 14px;
+  }
+
+  /* Mobile-first base */
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background: var(--bg);
+    color:#2b1736;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+  }
+
+  /* Card */
+  .card{
+    width:100%;
+    max-width:900px;
+    background:var(--panel);
+    border-radius:var(--radius);
+    box-shadow: 0 8px 30px rgba(95,40,120,0.14);
+    overflow:hidden;
+    display:grid;
+    grid-template-columns: 1fr;
+  }
+
+  header{
+    padding:18px 20px;
+    background: linear-gradient(90deg,var(--pink-1),var(--purple-1));
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+
+  .title {
+    font-family:'Playfair Display', serif;
+    font-size:20px;
+    margin:0;
+    color:#3a0b3e;
+    letter-spacing:0.2px;
+  }
+  .subtitle{font-size:12px;color:#3a0b3e;opacity:0.9;margin:0;}
+
+  main{
+    padding:18px;
+  }
+
+  /* floral corner accents (SVG shapes) */
+  .floral {
+    position:absolute;
+    pointer-events:none;
+    opacity:0.14;
+  }
+
+  .grid{
+    display:grid;
+    gap:12px;
+  }
+
+  .room{
+    background:var(--glass);
+    border-radius:12px;
+    padding:12px;
+    border:1px solid rgba(106,43,127,0.06);
+  }
+
+  .room h3{
+    margin:0 0 8px 0;
+    font-family:'Playfair Display', serif;
+    color:var(--accent);
+    font-size:18px;
+  }
+
+  .question{font-weight:600;margin-bottom:8px;}
+  .choices{display:flex;flex-direction:column;gap:8px;}
+  .btn{
+    display:inline-block;
+    background:linear-gradient(90deg,var(--pink-2),var(--purple-2));
+    color:white;
+    border:none;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    box-shadow:0 6px 18px rgba(138,58,154,0.16);
+  }
+
+  .small{font-size:13px;padding:8px 10px;border-radius:8px;}
+  .hint{background:transparent;border:1px dashed rgba(106,43,127,0.12);padding:10px;border-radius:8px;color:var(--accent);}
+
+  /* Drag & drop list */
+  .dlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+  .dlist li{
+    background:linear-gradient(90deg,rgba(255,255,255,0.5),rgba(255,255,255,0.25));
+    padding:12px;border-radius:8px;border:1px solid rgba(106,43,127,0.06);
+    cursor:grab;
+  }
+  .dlist li.dragging{opacity:0.6;transform:scale(0.995);}
+
+  /* final panel */
+  .final{
+    text-align:center;padding:18px;border-radius:12px;background:linear-gradient(90deg,rgba(255,214,234,0.55),rgba(202,160,255,0.35));
+  }
+  input[type="text"]{padding:10px;border-radius:8px;border:1px solid rgba(106,43,127,0.08);width:100%}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .muted{font-size:13px;color:#4a2f4f;opacity:0.9}
+
+  footer{padding:10px 18px;text-align:center;font-size:13px;color:#4b2b48;opacity:0.9}
+
+  /* responsive */
+  @media(min-width:880px){
+    .card{grid-template-columns: 1fr 420px;}
+    main{padding:28px;}
+  }
+
+  /* success badges */
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(106,43,127,0.08);color:var(--accent);font-weight:600;}
+  .unlocked{background:linear-gradient(90deg,var(--pink-2),var(--purple-2));color:white;box-shadow:0 6px 18px rgba(138,58,154,0.18)}
+
+  /* confetti canvas overlay */
+  #confettiCanvas{position:fixed;left:0;top:0;pointer-events:none;width:100%;height:100%;z-index:9999;display:none}
+</style>
+</head>
+<body>
+  <!-- Floral SVG accents -->
+  <svg class="floral" style="left:8px;top:6px" width="160" height="160" viewBox="0 0 200 200" aria-hidden>
+    <defs>
+      <linearGradient id="g1" x1="0" x2="1">
+        <stop offset="0" stop-color="#ffd6ea"/>
+        <stop offset="1" stop-color="#caa0ff"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#g1)" transform="translate(20,20)">
+      <circle cx="30" cy="30" r="22"/>
+      <circle cx="70" cy="40" r="18"/>
+      <circle cx="42" cy="74" r="14"/>
+    </g>
+  </svg>
+
+  <div class="card" role="application" aria-labelledby="mainTitle">
+    <header>
+      <div style="flex:1">
+        <h1 id="mainTitle" class="title">Mama's 41st Escape</h1>
+        <p class="subtitle">A small personalised journey — pink, purple & full of love</p>
+      </div>
+      <div style="text-align:right">
+        <div class="muted">Progress</div>
+        <div id="progressBadges" style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+          <span class="badge" id="b1">Room 1</span>
+          <span class="badge" id="b2">Room 2</span>
+          <span class="badge" id="b3">Room 3</span>
+          <span class="badge" id="b4">Final</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid">
+        <!-- Room 1: Trivia -->
+        <section class="room" id="room1" aria-labelledby="r1t">
+          <h3 id="r1t">Room 1 — Quick Quiz</h3>
+          <div class="question">What is Mama’s favourite holiday destination?</div>
+          <div class="choices" role="radiogroup" aria-labelledby="r1t">
+            <button class="btn small choice" data-answer="Dubai">Dubai</button>
+            <button class="btn small choice" data-answer="Malta">Malta</button>
+            <button class="btn small choice" data-answer="Paris">Paris</button>
+            <button class="btn small choice" data-answer="Rome">Rome</button>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <button class="small" id="hint1">Hint</button>
+            <div id="hint1box" class="hint" style="display:none">Think warm beaches, skyscrapers, and luxury — our travel star's top pick.</div>
+            <div style="flex:1;text-align:right"><button class="small" id="r1reset">Reset</button></div>
+          </div>
+        </section>
+
+        <!-- Room 2: Cipher -->
+        <section class="room" id="room2" aria-labelledby="r2t">
+          <h3 id="r2t">Room 2 — Hidden Word (Caesar-style)</h3>
+          <div class="muted">Decode the shifted word to reveal Mama's childhood town.</div>
+          <div style="margin-top:10px">
+            <div style="font-weight:700;letter-spacing:2px;margin-bottom:8px;background:#fff;padding:10px;border-radius:8px;border:1px solid rgba(106,43,127,0.04)">
+              Encoded: <span id="encoded">OHXNMCB</span>
+            </div>
+            <label for="dec" class="muted">Your decoded word</label>
+            <input type="text" id="dec" placeholder="Type the decoded town name (letters only)">
+            <div class="row" style="margin-top:8px">
+              <button class="btn small" id="submit2">Submit</button>
+              <button class="small" id="hint2">Hint</button>
+              <div id="hint2box" class="hint" style="display:none">Shift each letter back by 7 places in the alphabet. (Caesar +7)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Room 3: Order the life events -->
+        <section class="room" id="room3" aria-labelledby="r3t">
+          <h3 id="r3t">Room 3 — Put it in order</h3>
+          <div class="muted">Drag the life events into the correct chronological order (first → last).</div>
+          <ul class="dlist" id="dlist" aria-describedby="r3t">
+            <!-- Items will be filled by JS and randomized -->
+          </ul>
+          <div class="row" style="margin-top:8px">
+            <button class="btn small" id="check3">Check Order</button>
+            <button class="small" id="hint3">Hint</button>
+            <div id="hint3box" class="hint" style="display:none">Think: childhood town → first job → marriage year → current hobby.</div>
+          </div>
+        </section>
+
+        <!-- Room 4: Final -->
+        <section class="room final" id="room4" aria-labelledby="r4t">
+          <h3 id="r4t">Final Lock</h3>
+          <div class="muted">Combine the letters you found in earlier rooms to unlock Mama's message.</div>
+          <div style="margin-top:10px">
+            <label for="finalInput" class="muted">Enter the final password</label>
+            <input id="finalInput" type="text" placeholder="Enter the password">
+            <div class="row" style="margin-top:10px">
+              <button class="btn small" id="submitFinal">Unlock</button>
+              <button class="small" id="finalHint">Hint</button>
+            </div>
+            <div id="finalHintBox" class="hint" style="display:none;margin-top:8px">The password celebrates her — start with her name twice and finish with her age. (Example format: MAMA41)</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside style="padding:18px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.45))">
+      <div style="margin-bottom:12px">
+        <h3 style="margin:0;font-family:'Playfair Display',serif">Progress & Tokens</h3>
+        <p class="muted" style="margin-top:6px">Solve rooms to collect token letters. Use them in the final lock.</p>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="room" style="padding:10px;flex:1">
+          <div style="font-weight:700">Tokens collected</div>
+          <div id="tokens" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <!-- letters fill here -->
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <h3 style="margin:0;font-family:'Playfair Display',serif">How to play</h3>
+        <ol style="padding-left:18px;margin-top:8px" class="muted">
+          <li>Complete each room in any order.</li>
+          <li>Each solved room gives a token letter.</li>
+          <li>Enter the final password (hint: MAMA + age).</li>
+        </ol>
+      </div>
+      <footer>
+        <small>Built with ❤️ — personalised for Mama.</small>
+      </footer>
+    </aside>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+<script>
+/* ---------- Game data (uses the user's answers) ---------- */
+const playerName = "mama";
+const favouriteHoliday = "Dubai";
+const childhoodTown = "HALIFAX"; // we'll use uppercase for checks
+const firstJob = "Legal Secretary"; // used for events
+const favTv = "Suits";
+const hobby = "GYM";
+const memorableYear = "2006";
+const specialItem = "Special K";
+
+/* ---------- UI elements ---------- */
+const badges = {
+  b1: document.getElementById('b1'),
+  b2: document.getElementById('b2'),
+  b3: document.getElementById('b3'),
+  b4: document.getElementById('b4'),
+};
+
+const tokensBox = document.getElementById('tokens');
+
+/* ---------- Progress tracking ---------- */
+let tokens = []; // letters collected
+function addToken(letter){
+  if(tokens.includes(letter)) return;
+  tokens.push(letter);
+  const el = document.createElement('div');
+  el.className = 'badge unlocked';
+  el.textContent = letter;
+  tokensBox.appendChild(el);
+}
+
+/* ---------- Room 1 logic (trivia) ---------- */
+document.querySelectorAll('.choice').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const ans = btn.dataset.answer;
+    if(ans.toLowerCase() === favouriteHoliday.toLowerCase()){
+      // correct
+      badges.b1.classList.add('unlocked');
+      addToken('M'); // token letter M
+      btn.style.outline = "3px solid rgba(138,58,154,0.18)";
+      btn.textContent = "Correct ✓";
+      btn.disabled = true;
+    } else {
+      btn.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:220});
+      btn.style.boxShadow = 'inset 0 0 0 2px rgba(255,0,0,0.06)';
+      setTimeout(()=>btn.style.boxShadow='',600);
+    }
+  });
+});
+
+document.getElementById('hint1').addEventListener('click',()=> {
+  const box = document.getElementById('hint1box');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+document.getElementById('r1reset').addEventListener('click',()=>{
+  // simple reset of the room
+  document.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=false; b.textContent=b.dataset.answer; b.style.outline='';
+  });
+});
+
+/* ---------- Room 2 logic (Caesar) ----------
+   I encoded the town with Caesar +7 to produce "OHX NMCB" -> OHXNMCB (we show OHXNMCB).
+   To decode, shift letters back by 7.
+*/
+(function setupRoom2(){
+  const encodedSpan = document.getElementById('encoded');
+  // create encoded from childhoodTown by shifting +7 to display (so it's consistent)
+  const shift = 7;
+  function caesarShift(str, n){
+    const A = 'A'.charCodeAt(0);
+    return [...str].map(ch=>{
+      if(/[A-Z]/.test(ch)){
+        return String.fromCharCode(A + ( (ch.charCodeAt(0)-A + n) %26));
+      } else return ch;
+    }).join('');
+  }
+  const encoded = caesarShift(childhoodTown.toUpperCase(), shift);
+  encodedSpan.textContent = encoded;
+
+  document.getElementById('submit2').addEventListener('click', ()=>{
+    const val = document.getElementById('dec').value.trim().toUpperCase();
+    if(!val) return;
+    if(val === childhoodTown.toUpperCase()){
+      badges.b2.classList.add('unlocked');
+      addToken('A'); // token letter A
+      document.getElementById('dec').disabled = true;
+      document.getElementById('submit2').textContent = "Decoded ✓";
+    } else {
+      // shake field
+      const f = document.getElementById('dec');
+      f.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300});
+    }
+  });
+
+  document.getElementById('hint2').addEventListener('click',()=>{
+    const box = document.getElementById('hint2box');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  });
+})();
+
+/* ---------- Room 3 logic (drag & drop ordering) ---------- */
+(function setupRoom3(){
+  // We'll use these event items and randomize positions
+  const items = [
+    {id:'itm1', text: 'Childhood town: Halifax'},
+    {id:'itm2', text: 'First job: Legal Secretary'},
+    {id:'itm3', text: 'Married: 2006'},
+    {id:'itm4', text: 'Current hobby: GYM'}
+  ];
+
+  // shuffle function
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+  const randomized = shuffle(items.slice());
+
+  const list = document.getElementById('dlist');
+  randomized.forEach(it=>{
+    const li = document.createElement('li');
+    li.setAttribute('draggable','true');
+    li.id = it.id;
+    li.tabIndex = 0;
+    li.textContent = it.text;
+    list.appendChild(li);
+  });
+
+  let dragEl = null;
+  list.addEventListener('dragstart', (e)=> {
+    if(e.target && e.target.nodeName === 'LI'){ dragEl = e.target; e.target.classList.add('dragging'); }
+  });
+  list.addEventListener('dragend', (e)=> {
+    if(e.target && e.target.nodeName === 'LI'){ e.target.classList.remove('dragging'); dragEl = null; }
+  });
+  list.addEventListener('dragover', (e)=>{
+    e.preventDefault();
+    const after = getDragAfterElement(list, e.clientY);
+    if(after==null) list.appendChild(dragEl);
+    else list.insertBefore(dragEl, after);
+  });
+
+  // keyboard support for moving items (simple): press Enter to pick up, arrow keys to move
+  list.addEventListener('keydown', (e)=>{
+    const target = e.target;
+    if(target && target.nodeName === 'LI'){
+      if(e.key === 'Enter'){
+        // toggle grabbed class
+        target.classList.toggle('dragging');
+        e.preventDefault();
+      } else if(e.key === 'ArrowUp'){
+        const prev = target.previousElementSibling;
+        if(prev) list.insertBefore(target, prev);
+        e.preventDefault();
+      } else if(e.key === 'ArrowDown'){
+        const next = target.nextElementSibling;
+        if(next) list.insertBefore(next, target);
+        e.preventDefault();
+      }
+    }
+  });
+
+  function getDragAfterElement(container, y){
+    const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+    return draggableElements.reduce((closest, child)=>{
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height/2;
+      if(offset < 0 && offset > closest.offset) return {offset: offset, element: child};
+      else return closest;
+    }, {offset: Number.NEGATIVE_INFINITY}).element;
+  }
+
+  document.getElementById('check3').addEventListener('click', ()=>{
+    const order = [...list.querySelectorAll('li')].map(li => li.id);
+    const correct = ['itm1','itm2','itm3','itm4']; // desired chronological order
+    let ok = true;
+    for(let i=0;i<correct.length;i++){
+      if(order[i] !== correct[i]) { ok = false; break; }
+    }
+    if(ok){
+      badges.b3.classList.add('unlocked');
+      addToken('M'); // another 'M'
+      document.getElementById('check3').textContent = 'Correct ✓';
+      document.querySelectorAll('#dlist li').forEach(li=>li.draggable=false);
+    } else {
+      // feedback
+      document.getElementById('check3').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:260});
+    }
+  });
+
+  document.getElementById('hint3').addEventListener('click',()=>{
+    const box = document.getElementById('hint3box'); box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  });
+})();
+
+/* ---------- Final lock ---------- */
+const finalInput = document.getElementById('finalInput');
+document.getElementById('submitFinal').addEventListener('click', ()=>{
+  const val = finalInput.value.trim().toUpperCase();
+  // correct password: MAMA41
+  if(val === 'MAMA41'){
+    badges.b4.classList.add('unlocked');
+    revealMessage();
+  } else {
+    finalInput.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:300});
+  }
+});
+document.getElementById('finalHint').addEventListener('click', ()=>{
+  const box = document.getElementById('finalHintBox'); box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+
+/* ---------- Final message & confetti ---------- */
+function revealMessage(){
+  // disable input
+  finalInput.disabled = true;
+  document.getElementById('submitFinal').disabled = true;
+
+  // make a modal-like replacement inside room4
+  const r4 = document.getElementById('room4');
+  r4.innerHTML = `
+    <h3>Unlocked 🎉</h3>
+    <div style="font-weight:700;margin-top:8px">Happy 41st Birthday, Mama!</div>
+    <p class="muted" style="margin-top:8px">
+      To the woman who fills our lives with love, laughter, and strength — who loves Dubai getaways, mornings with Special K, Suits marathons, and the energy of the gym. Since 2006 you’ve been a wonderful partner and a guiding star for our family.
+    </p>
+    <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.85);border:1px solid rgba(106,43,127,0.06)">
+      <strong>From your child:</strong><br>
+      <div style="margin-top:8px;font-size:15px">Mama — Happy 41st. Thank you for everything. I love you so much ❤️</div>
+    </div>
+    <div style="margin-top:12px">
+      <button id="celebrate" class="btn">Celebrate ✨</button>
+    </div>
+  `;
+
+  // add confetti start on celebrate
+  setTimeout(()=>startConfetti(), 250);
+}
+
+/* ---------- Simple confetti (canvas) ---------- */
+function startConfetti(){
+  const c = document.getElementById('confettiCanvas');
+  c.style.display = 'block';
+  const ctx = c.getContext('2d');
+  function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  // create particles
+  const colors = ['#ff86c1','#caa0ff','#ffd6ea','#8b5cf6','#6a2b7f'];
+  const particles = [];
+  for(let i=0;i<160;i++){
+    particles.push({
+      x: Math.random()*c.width,
+      y: Math.random()*-c.height,
+      vx: (Math.random()-0.5)*2,
+      vy: 1.5 + Math.random()*3,
+      size: 6 + Math.random()*8,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      rotSpeed: Math.random()*8-4
+    });
+  }
+  let raf;
+  function frame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(const p of particles){
+      p.x += p.vx; p.y += p.vy; p.rot += p.rotSpeed;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      ctx.restore();
+
+      if(p.y > c.height + 20) { p.y = -20; p.x = Math.random()*c.width; }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  frame();
+
+  // stop confetti after 6 seconds
+  setTimeout(()=>{ cancelAnimationFrame(raf); c.style.display='none'; }, 6000);
+}
+
+/* ---------- small usability tweaks ---------- */
+/* Prevent accidental form submit from Enter */
+document.addEventListener('keydown', (e)=> {
+  if(e.key === 'Enter'){
+    // when typing in final input and not disabled, treat as submit
+    if(document.activeElement === finalInput && !finalInput.disabled){
+      e.preventDefault();
+      document.getElementById('submitFinal').click();
+    }
+  }
+});
+
+/* Accessibility: focus outlines for keyboard users */
+document.body.addEventListener('keyup', (e)=>{
+  if(e.key === 'Tab'){
+    document.body.classList.add('keyboard-nav');
+  }
+});
+
+</script>
+</body>
+</html>
